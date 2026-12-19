@@ -469,7 +469,10 @@ html {
 }
 
 .collection-page .collection-header {
-  background: linear-gradient(180deg, var(--collection-page-bg) 0%, transparent 100%);
+  background: none;
+  left: 0;
+  position: fixed;
+  right: 0;
 }
 
 .collection-hero {
@@ -635,8 +638,10 @@ html {
 .frame-preview {
   display: block;
   height: 80%;
-  margin: 10%;
-  position: relative;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 80%;
 }
 
@@ -698,9 +703,7 @@ html {
 }
 
 .content-preview .frame-preview {
-  height: 80%;
-  margin: 10%;
-  width: 80%;
+  margin: 0;
 }
 
 .content-preview .frame-sample img {

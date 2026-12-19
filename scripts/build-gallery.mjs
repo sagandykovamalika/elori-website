@@ -70,6 +70,43 @@ const validHttpUrl = (value) => {
   }
 };
 
+function parseImageSize(buffer) {
+  if (buffer.length >= 24 && buffer.readUInt32BE(0) === 0x89504e47) {
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  }
+  if (buffer.length >= 30 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+    const chunk = buffer.toString('ascii', 12, 16);
+    if (chunk === 'VP8X') return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
+    if (chunk === 'VP8L') {
+      const bits = buffer.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === 'VP8 ') return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
+  }
+  return null;
+}
+
+async function fetchImageSize(url) {
+  try {
+    const response = await fetch(url, { headers: { range: 'bytes=0-1023' } });
+    if (!response.ok) return null;
+    const size = parseImageSize(Buffer.from(await response.arrayBuffer()));
+    return size && size.width > 0 && size.height > 0 ? size : null;
+  } catch {
+    return null;
+  }
+}
+
+// Fits the frame box to the frame image's proportions inside the square preview,
+// so placeholder areas (stored relative to the image) line up with the artwork.
+function framePreviewStyle(item) {
+  if (!item.imageSize) return '';
+  const ratio = item.imageSize.width / item.imageSize.height;
+  const width = ratio >= 1 ? 80 : 80 * ratio;
+  const height = ratio >= 1 ? 80 / ratio : 80;
+  return ` style="width:${width.toFixed(3)}%;height:${height.toFixed(3)}%"`;
+}
+
 function decodeValue(value = {}) {
   if ('nullValue' in value) return null;
   if ('stringValue' in value) return value.stringValue;
@@ -501,7 +538,7 @@ function collectionItemCard(item) {
 
   if (item.type === 'frame' && item.image) {
     const areas = (item.frameAreas || []).map((area) => `<span class="frame-sample" style="left:${area.x * 100}%;top:${area.y * 100}%;width:${area.width * 100}%;height:${area.height * 100}%;transform:rotate(${area.rotation}deg);z-index:${item.placeholderBehindContent ? 1 : 3}"><img src="${html(area.sampleImage)}" alt="" loading="lazy" decoding="async" /></span>`).join('');
-    media = `<span class="frame-preview">${areas}<img class="frame-overlay" src="${html(item.image)}" alt="${html(item.name)} frame preview" loading="lazy" decoding="async" /></span>`;
+    media = `<span class="frame-preview"${framePreviewStyle(item)}>${areas}<img class="frame-overlay" src="${html(item.image)}" alt="${html(item.name)} frame preview" loading="lazy" decoding="async" /></span>`;
   }
   const body = `<span${protectionAttributes}>${media}</span>
           <span class="collection-item-name">${html(item.name)}</span>`;
@@ -514,7 +551,7 @@ function collectionItemCard(item) {
 
 function detailFramePreview(item) {
   const areas = (item.frameAreas || []).map((area) => `<span class="frame-sample" style="left:${area.x * 100}%;top:${area.y * 100}%;width:${area.width * 100}%;height:${area.height * 100}%;transform:rotate(${area.rotation}deg);z-index:${item.placeholderBehindContent ? 1 : 3}"><img src="${html(area.sampleImage)}" alt="" decoding="async" /></span>`).join('');
-  return `<span class="frame-preview">${areas}<img class="frame-overlay" src="${html(item.image)}" alt="${html(item.name)} frame preview" decoding="async" fetchpriority="high" /></span>`;
+  return `<span class="frame-preview"${framePreviewStyle(item)}>${areas}<img class="frame-overlay" src="${html(item.image)}" alt="${html(item.name)} frame preview" decoding="async" fetchpriority="high" /></span>`;
 }
 
 function contentDetailPage(item, related) {
@@ -701,6 +738,9 @@ async function main() {
     ...rawBackgrounds.filter((item) => item.isActive !== false).map((item) => sanitizeLibraryItem(item, 'background')),
     ...rawFrames.filter((item) => item.isActive !== false).map((item) => sanitizeLibraryItem(item, 'frame')),
   ];
+  await Promise.all(libraryItems.map(async (item) => {
+    if (item.type === 'frame' && item.image) item.imageSize = await fetchImageSize(item.image);
+  }));
   const contentItems = libraryItems.filter((item) => item.type !== 'template');
   const categoryNames = [...new Set(templates.map((template) => template.category))].sort((left, right) => {
     if (left.toLowerCase() === 'popular') return -1;
