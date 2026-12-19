@@ -87,12 +87,12 @@ html {
   position: relative;
   scroll-snap-align: start;
   text-decoration: none;
-  transition: transform 180ms ease;
+  transition: opacity 180ms ease;
 }
 
 .collection-card:hover,
 .collection-card:focus-visible {
-  transform: translateY(-3px);
+  opacity: 0.6;
 }
 
 .collection-card:focus-visible {
@@ -193,7 +193,7 @@ html {
   border-radius: 14px;
   display: block;
   position: relative;
-  transition: transform 180ms ease;
+  transition: opacity 180ms ease;
 }
 
 .template-media {
@@ -221,7 +221,7 @@ html {
 
 .template-card:hover .template-art,
 .template-card:focus-visible .template-art {
-  transform: translateY(-3px);
+  opacity: 0.6;
 }
 
 .template-card:focus-visible {
@@ -445,13 +445,12 @@ html {
   max-width: 100%;
   padding: 16px 20px;
   text-decoration: none;
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition: opacity 150ms ease;
   width: fit-content;
 }
 
 .use-template-button:hover {
-  opacity: 0.88;
-  transform: translateY(-2px);
+  opacity: 0.6;
 }
 
 .related {
@@ -615,12 +614,12 @@ html {
 
 .collection-item-template .collection-item-art {
   aspect-ratio: 3 / 4;
-  transition: transform 180ms ease;
+  transition: opacity 180ms ease;
 }
 
 .collection-item-card[href]:hover .collection-item-art,
 .collection-item-card[href]:focus-visible .collection-item-art {
-  transform: translateY(-3px);
+  opacity: 0.6;
 }
 
 .collection-item-card[href]:focus-visible {
@@ -633,6 +632,13 @@ html {
   margin: 10%;
   object-fit: contain;
   width: 80%;
+}
+
+.collection-item-template .collection-item-art > img {
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  width: 100%;
 }
 
 .frame-preview {

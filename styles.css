@@ -555,15 +555,14 @@ p,
   display: inline-flex;
   height: 56px;
   position: relative;
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition: opacity 160ms ease;
   width: auto;
 }
 
 .app-store:hover,
 .app-store:focus-visible {
-  opacity: 0.86;
+  opacity: 0.6;
   outline: none;
-  transform: translateY(-2px);
 }
 
 .hero-actions {
@@ -585,15 +584,14 @@ p,
   justify-content: center;
   padding: 0 22px;
   text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: opacity 160ms ease;
   width: 168px;
 }
 
 .gallery-button:hover,
 .gallery-button:focus-visible {
-  background: rgba(255, 255, 255, 0.22);
+  opacity: 0.6;
   outline: none;
-  transform: translateY(-2px);
 }
 
 .app-store-badge {
