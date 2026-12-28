@@ -194,7 +194,7 @@ p,
 }
 
 .instagram-post {
-  height: 760px;
+  min-height: 640px;
   min-width: 0;
   overflow: auto;
   border-radius: 3px;
@@ -219,7 +219,6 @@ p,
 .instagram-post iframe.instagram-media {
   width: 100% !important;
   min-width: 0 !important;
-  max-width: 540px;
   margin: 0 auto !important;
 }
 
