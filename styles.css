@@ -789,6 +789,53 @@ p,
   color: rgba(255, 255, 255, 0.5);
 }
 
+.release-shots {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin-top: 20px;
+}
+
+.release-shots a {
+  border-radius: 24px;
+  cursor: zoom-in;
+}
+
+.release-shots img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.shot-zoom {
+  background: none;
+  border: 0;
+  margin: auto;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+}
+
+.shot-zoom::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.shot-zoom button {
+  background: none;
+  border: 0;
+  cursor: zoom-out;
+  display: block;
+  padding: 0;
+}
+
+.shot-zoom img {
+  display: block;
+  height: auto;
+  max-height: 94vh;
+  max-width: 94vw;
+  width: auto;
+}
+
 .policy-text h3 {
   font-size: 1.1rem;
   margin: 18px 0 8px;
