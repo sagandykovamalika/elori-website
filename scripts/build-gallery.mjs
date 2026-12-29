@@ -1,3 +1,4 @@
+import { preparePreviews } from './gallery-previews.mjs';
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -69,33 +70,6 @@ const validHttpUrl = (value) => {
     return '';
   }
 };
-
-function parseImageSize(buffer) {
-  if (buffer.length >= 24 && buffer.readUInt32BE(0) === 0x89504e47) {
-    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-  }
-  if (buffer.length >= 30 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
-    const chunk = buffer.toString('ascii', 12, 16);
-    if (chunk === 'VP8X') return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
-    if (chunk === 'VP8L') {
-      const bits = buffer.readUInt32LE(21);
-      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
-    }
-    if (chunk === 'VP8 ') return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
-  }
-  return null;
-}
-
-async function fetchImageSize(url) {
-  try {
-    const response = await fetch(url, { headers: { range: 'bytes=0-1023' } });
-    if (!response.ok) return null;
-    const size = parseImageSize(Buffer.from(await response.arrayBuffer()));
-    return size && size.width > 0 && size.height > 0 ? size : null;
-  } catch {
-    return null;
-  }
-}
 
 // Fits the frame box to the frame image's proportions inside the square preview,
 // so placeholder areas (stored relative to the image) line up with the artwork.
@@ -284,13 +258,6 @@ function pageShell({ title, description, canonical, body, image = `${SITE_URL}/a
   const structuredData = graph.length
     ? `\n    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>`
     : '';
-  const pageResources = `${image}\n${body}`;
-  const imageConnectionHints = [
-    'https://firebasestorage.googleapis.com',
-    'https://storage.googleapis.com',
-  ].filter((origin) => pageResources.includes(origin))
-    .map((origin) => `    <link rel="preconnect" href="${origin}" crossorigin />\n    <link rel="dns-prefetch" href="//${new URL(origin).host}" />`)
-    .join('\n');
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -314,7 +281,6 @@ function pageShell({ title, description, canonical, body, image = `${SITE_URL}/a
     <meta name="twitter:title" content="${html(title)}" />
     <meta name="twitter:description" content="${html(description)}" />
     <meta name="twitter:image" content="${html(image)}" />
-${imageConnectionHints}
     <link rel="icon" href="/assets/favicon.ico" sizes="any" />
     <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -558,7 +524,7 @@ function contentDetailPage(item, related) {
   const typeLabels = { object: 'Sticker', background: 'Background', frame: 'Frame' };
   const typeLabel = typeLabels[item.type] || 'Content';
   const description = `${item.name} is ${item.isPaid ? 'a premium' : 'a free'} ${typeLabel.toLowerCase()} available in Elori${item.category ? ` in the ${item.category} category` : ''}.`;
-  const preview = item.type === 'frame'
+  const preview = item.type === 'frame' && item.image
     ? detailFramePreview(item)
     : item.image
       ? `<img src="${html(item.image)}" alt="${html(item.name)} ${typeLabel.toLowerCase()} preview" fetchpriority="high" decoding="async" />`
@@ -738,10 +704,26 @@ async function main() {
     ...rawBackgrounds.filter((item) => item.isActive !== false).map((item) => sanitizeLibraryItem(item, 'background')),
     ...rawFrames.filter((item) => item.isActive !== false).map((item) => sanitizeLibraryItem(item, 'frame')),
   ];
-  await Promise.all(libraryItems.map(async (item) => {
-    if (item.type === 'frame' && item.image) item.imageSize = await fetchImageSize(item.image);
-  }));
   const contentItems = libraryItems.filter((item) => item.type !== 'template');
+  // Resolve every public image before writing HTML, structured data or the sitemap.
+  const previews = await preparePreviews([
+    ...libraryItems,
+    ...banners.map(banner => ({ image: banner.thumbnail })),
+    ...contentItems.flatMap(item => (item.frameAreas || []).map(area => ({ image: area.sampleImage }))),
+  ]);
+  const previewUrl = source => {
+    const preview = previews.get(source);
+    return preview ? `${SITE_URL}/gallery/assets/previews/${preview.filename}` : '';
+  };
+  for (const entry of [...templates, ...banners]) entry.thumbnail = previewUrl(entry.thumbnail);
+  for (const item of libraryItems) {
+    if (item.type === 'frame') item.imageSize = previews.get(item.image)?.imageSize;
+    item.image = previewUrl(item.image);
+    if (item.frameAreas) {
+      for (const area of item.frameAreas) area.sampleImage = previewUrl(area.sampleImage);
+      item.frameAreas = item.frameAreas.filter(area => area.sampleImage);
+    }
+  }
   const categoryNames = [...new Set(templates.map((template) => template.category))].sort((left, right) => {
     if (left.toLowerCase() === 'popular') return -1;
     if (right.toLowerCase() === 'popular') return 1;
@@ -782,6 +764,12 @@ async function main() {
     )),
     mkdir(path.join(GALLERY_DIR, 'assets', 'collection-titles'), { recursive: true }),
   ]);
+
+  const previewDir = path.join(GALLERY_DIR, 'assets', 'previews');
+  await mkdir(previewDir, { recursive: true });
+  for (const { filename, bytes } of previews.values()) {
+    await writeFile(path.join(previewDir, filename), bytes);
+  }
 
   const newlyRenderedBanners = await Promise.all(banners.map((banner) => (
     renderCollectionTitle(banner, path.join(GALLERY_DIR, 'assets', 'collection-titles'))

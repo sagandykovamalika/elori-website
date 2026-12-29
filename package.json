@@ -16,6 +16,7 @@
     "lingo:translate:ar": "lingo.dev run --target-locale ar"
   },
   "devDependencies": {
-    "lingo.dev": "^0.136.0"
+    "lingo.dev": "^0.136.0",
+    "sharp": "^0.34.5"
   }
 }
