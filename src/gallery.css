@@ -224,10 +224,6 @@ html {
   opacity: 0.6;
 }
 
-.template-card:focus-visible {
-  outline: none;
-}
-
 .template-art img {
   height: 100%;
   object-fit: cover;
@@ -620,10 +616,6 @@ html {
 .collection-item-card[href]:hover .collection-item-art,
 .collection-item-card[href]:focus-visible .collection-item-art {
   opacity: 0.6;
-}
-
-.collection-item-card[href]:focus-visible {
-  outline: none;
 }
 
 .collection-item-art > img {

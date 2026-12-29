@@ -36,6 +36,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   background: #181c14;
   color: var(--text);
   min-height: 100vh;
@@ -50,6 +51,7 @@ p,
 .subheader .tagline,
 .feature-copy span,
 .policy-text li {
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -241,12 +243,8 @@ p,
   display: flex;
   flex-direction: column;
   min-height: 300px;
-  padding: 30px 48px 30px 30px;
-  transition: background-color 180ms ease;
-}
-
-.content-card:hover {
-  background-color: #697565;
+  padding: 30px;
+  padding-inline-end: 48px;
 }
 
 .card-mark {
@@ -436,7 +434,7 @@ p,
   flex-direction: column;
   align-items: flex-start;
   gap: 32px;
-  text-align: left;
+  text-align: start;
 }
 
 .legal {
@@ -457,7 +455,6 @@ p,
   font-weight: 400;
   margin: 0;
   max-width: 420px;
-  text-align: left;
   text-wrap: balance;
 }
 
@@ -490,10 +487,6 @@ p,
 @media (min-width: 961px) {
   .hero-qr {
     display: block;
-  }
-
-  .hero-actions {
-    margin-top: -16px;
   }
 }
 
@@ -558,10 +551,18 @@ p,
   width: auto;
 }
 
-.app-store:hover,
-.app-store:focus-visible {
-  opacity: 0.6;
-  outline: none;
+@media (hover: hover) {
+  .app-store:hover,
+  .gallery-button:hover {
+    opacity: 0.6;
+  }
+}
+
+.app-store:focus-visible,
+.gallery-button:focus-visible,
+.faq-toc a:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
 .hero-actions {
@@ -585,12 +586,6 @@ p,
   text-decoration: none;
   transition: opacity 160ms ease;
   width: 168px;
-}
-
-.gallery-button:hover,
-.gallery-button:focus-visible {
-  opacity: 0.6;
-  outline: none;
 }
 
 .app-store-badge {
@@ -652,7 +647,7 @@ p,
 
 .legal {
   display: flex;
-  gap: 16px;
+  gap: 4px 16px;
   flex-wrap: wrap;
   justify-content: flex-start;
   font-size: 0.85rem;
@@ -662,6 +657,7 @@ p,
 .legal a {
   color: var(--link-muted);
   font-size: 0.8rem;
+  padding-block: 6px;
   transition: color 160ms ease;
 }
 
@@ -719,7 +715,6 @@ p,
 .faq-toc a:focus-visible,
 .faq-toc a.is-active {
   color: #ffffff;
-  outline: none;
 }
 
 @media (min-width: 1100px) {
@@ -738,7 +733,6 @@ p,
 
 .policy-text {
   max-width: 860px;
-  text-align: left;
   font-size: 16px;
 }
 
@@ -812,11 +806,8 @@ p,
 .policy-text a {
   color: #ecdfcc;
   font-size: 0.95em;
-}
-
-.policy-text a:hover,
-.policy-text a:focus-visible {
-  color: #ecdfcc;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media (max-width: 720px) {
