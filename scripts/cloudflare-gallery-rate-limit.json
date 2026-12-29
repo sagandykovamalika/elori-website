@@ -1,0 +1,15 @@
+[
+  {
+    "description": "Limit burst downloads of Elori previews except verified bots",
+    "expression": "(http.host eq \"tryelori.com\" and starts_with(http.request.uri.path, \"/gallery/assets/previews/\") and not cf.client.bot)",
+    "action": "block",
+    "enabled": true,
+    "ratelimit": {
+      "characteristics": ["cf.colo.id", "ip.src"],
+      "period": 10,
+      "requests_per_period": 150,
+      "mitigation_timeout": 10,
+      "requests_to_origin": false
+    }
+  }
+]
