@@ -153,7 +153,7 @@ p,
 
 .section-lede {
   margin: 24px 0 0;
-  max-width: 760px;
+  max-width: 660px;
 }
 
 .section-heading {
@@ -510,7 +510,6 @@ p,
 
 .hero-rating-score {
   font-size: 36px;
-  letter-spacing: 0.4px;
   line-height: 1.2;
 }
 
@@ -523,11 +522,10 @@ p,
 
 .hero-rating-stars {
   font-size: 16px;
-  line-height: 21.6px;
+  line-height: 1.35;
 }
 
 .hero-rating-users {
-  letter-spacing: -0.4458px;
   text-wrap: pretty;
 }
 
@@ -585,7 +583,7 @@ p,
   padding: 0 22px;
   text-decoration: none;
   transition: opacity 160ms ease;
-  width: 168px;
+  white-space: nowrap;
 }
 
 .app-store-badge {
@@ -685,7 +683,6 @@ p,
 }
 
 .faq-page .policy-text {
-  flex: 0 1 860px;
   min-width: 0;
 }
 
@@ -732,8 +729,8 @@ p,
 }
 
 .policy-text {
-  max-width: 860px;
-  font-size: 16px;
+  max-width: 50ch;
+  font-size: 1rem;
 }
 
 .policy-text h1 {
