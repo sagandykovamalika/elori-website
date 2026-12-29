@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 // The App Store country, plus a language where needed, that returns each locale's release notes.
-const STORES = {
+export const STORES = {
   en: 'us',
   ar: 'us&lang=ar_sa',
   de: 'de',
@@ -42,7 +42,8 @@ export function addRelease(page, { version, date, notes }, locale = 'en') {
 
   // Small follow-up releases often reuse the previous notes; don't list them twice.
   const body = renderNotes(notes);
-  const latest = releases.split('        <section ')[1] ?? '';
+  // Screenshots are added separately, so leave them out of the comparison.
+  const latest = (releases.split('        <section ')[1] ?? '').replace(/ *<div class="release-shots">.*\n/, '');
   if (latest.includes(`</time></div>\n${body}        </section>`)) return page;
 
   const day = new Date(date);

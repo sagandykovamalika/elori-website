@@ -15,20 +15,29 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
       - run: node scripts/update-changelog.mjs
+      - name: Add screenshots from app pull requests
+        # Release notes still publish if this fails. The next run tries again.
+        continue-on-error: true
+        env:
+          ELORI_REPO_TOKEN: ${{ secrets.ELORI_REPO_TOKEN }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/add-changelog-screenshots.mjs
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- '*changelog/index.html' && exit 0
+          git add -- '*changelog/index.html' assets/changelog
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update changelog from the App Store" -- '*changelog/index.html'
+          git commit -m "Update changelog from the App Store"
           git push origin HEAD:main
           # Pushes made with the workflow token don't trigger a Pages build.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
