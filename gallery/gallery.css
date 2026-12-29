@@ -45,7 +45,7 @@ html {
 
 .section-heading p {
   color: var(--gallery-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 650;
   margin: 0 0 8px;
 }
@@ -243,7 +243,7 @@ html {
   background: rgba(24, 28, 20, 0.68);
   border-radius: 999px;
   color: white;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1;
   padding: 7px 9px;
   position: absolute;
@@ -404,7 +404,7 @@ html {
 
 .template-meta dt {
   color: var(--gallery-muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .template-meta dd {
@@ -736,7 +736,7 @@ html {
 .content-attribution span {
   color: white;
   display: block;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   margin-bottom: 4px;
 }
 
