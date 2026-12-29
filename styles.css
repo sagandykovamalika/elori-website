@@ -778,6 +778,22 @@ p,
   margin-top: 28px;
 }
 
+.policy-text section + section {
+  border-top: 1px solid rgba(236, 223, 204, 0.18);
+  margin-top: 28px;
+}
+
+.release-heading {
+  align-items: baseline;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.release-heading time {
+  color: rgba(255, 255, 255, 0.5);
+}
+
 .policy-text h3 {
   font-size: 1.1rem;
   margin: 18px 0 8px;
